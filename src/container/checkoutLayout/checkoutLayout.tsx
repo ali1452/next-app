@@ -3,14 +3,12 @@
 import React, { useLayoutEffect, useState } from 'react'
 import { Accordion, AccordionActions, AccordionDetails, AccordionSummary, Button } from '@mui/material'
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
-import CreditCardIcon from '@mui/icons-material/CreditCard';
 import SecurityIcon from '@mui/icons-material/Security';
 import LocalShippingIcon from '@mui/icons-material/LocalShipping';
 import CheckCircleIcon from '@mui/icons-material/CheckCircle';
 import PersonIcon from '@mui/icons-material/Person';
 import LocationOnIcon from '@mui/icons-material/LocationOn';
 import PaymentIcon from '@mui/icons-material/Payment';
-import LockIcon from '@mui/icons-material/Lock';
 import { useDispatch, useSelector } from 'react-redux';
 import { deleteAllCart } from '@/redux/slice/cartSlice';
 import { useRouter } from 'next/navigation';
@@ -19,7 +17,6 @@ import { postOrder } from '@/services/userservices';
 const CheckoutLayout = () => {
 
   const [defaultAddress, setDefaultAddress]  = useState(true)
-  const [isPayment, setIspayment] = useState(true)
   const [isLoading, setIsLoading] = useState(false)
   const [customerInfo, setCustomerInfo] = useState({
     email:'',
@@ -475,8 +472,8 @@ const placeOrder =async()=>{
                   <div className="space-y-4">
                     <label className="flex items-center p-4 border border-gray-300 rounded-xl cursor-pointer hover:bg-gray-50 transition-colors duration-200">
                       <input
-                        checked={isPayment}
-                        onChange={() => setIspayment(!isPayment)}
+                        checked
+                        readOnly
                         type="radio"
                         className="w-4 h-4 text-violet-600 border-gray-300 focus:ring-violet-500"
                       />
@@ -488,59 +485,6 @@ const placeOrder =async()=>{
                         </div>
                       </div>
                     </label>
-
-                    <label className="flex items-center p-4 border border-gray-300 rounded-xl cursor-pointer hover:bg-gray-50 transition-colors duration-200">
-                      <input
-                        checked={!isPayment}
-                        onChange={() => setIspayment(!isPayment)}
-                        type="radio"
-                        className="w-4 h-4 text-violet-600 border-gray-300 focus:ring-violet-500"
-                      />
-                      <div className="ml-4 flex items-center">
-                        <CreditCardIcon className="w-6 h-6 text-blue-600 mr-3" />
-                        <div>
-                          <span className="text-gray-900 font-medium">Credit/Debit Card</span>
-                          <p className="text-sm text-gray-500">Secure payment with PayFast</p>
-                        </div>
-                      </div>
-                    </label>
-
-                    {!isPayment && (
-                      <div className="mt-6 p-6 bg-gray-50 rounded-xl space-y-4">
-                        <div>
-                          <label className="block text-sm font-medium text-gray-700 mb-2">Card Number</label>
-                          <input
-                            type="text"
-                            placeholder="1234 5678 9012 3456"
-                            className="w-full border border-gray-300 rounded-lg px-4 py-3 focus:outline-none focus:ring-2 focus:ring-violet-500 focus:border-violet-500"
-                          />
-                        </div>
-
-                        <div className="grid grid-cols-2 gap-4">
-                          <div>
-                            <label className="block text-sm font-medium text-gray-700 mb-2">Expiry Date</label>
-                            <input
-                              type="text"
-                              placeholder="MM/YY"
-                              className="w-full border border-gray-300 rounded-lg px-4 py-3 focus:outline-none focus:ring-2 focus:ring-violet-500 focus:border-violet-500"
-                            />
-                          </div>
-                          <div>
-                            <label className="block text-sm font-medium text-gray-700 mb-2">CVC</label>
-                            <input
-                              type="text"
-                              placeholder="123"
-                              className="w-full border border-gray-300 rounded-lg px-4 py-3 focus:outline-none focus:ring-2 focus:ring-violet-500 focus:border-violet-500"
-                            />
-                          </div>
-                        </div>
-
-                        <div className="flex items-center text-sm text-gray-500 bg-blue-50 p-3 rounded-lg">
-                          <LockIcon className="w-4 h-4 mr-2 text-blue-600" />
-                          Your payment information is encrypted and secure
-                        </div>
-                      </div>
-                    )}
                   </div>
                 </div>
               </div>
