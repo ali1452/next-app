@@ -50,10 +50,6 @@ const ProductDetail = ({data}: Props) => {
     getProducts()
   },[])
 
-  const toggleFavorite = () => {
-    setIsFavorite(!isFavorite)
-  }
-
   const incrementQuantity = () => {
     if (quantity < 5) setQuantity(quantity + 1)
   }
@@ -196,20 +192,23 @@ const AddRemoveFavourite= async()=>{
                         onMouseLeave={() => setIsImageZoomed(false)}
                       />
                       
+                      <button
+                        type="button"
+                        onClick={AddRemoveFavourite}
+                        aria-label={isFavorite ? 'Remove from favourites' : 'Add to favourites'}
+                        className="absolute top-4 right-4 z-10 w-12 h-12 bg-white/90 backdrop-blur-sm rounded-full flex items-center justify-center hover:bg-white transition-all duration-200 shadow-lg"
+                      >
+                        {isFavorite ? (
+                          <FavoriteIcon className="w-6 h-6 text-red-500" />
+                        ) : (
+                          <FavoriteBorderIcon className="w-6 h-6 text-gray-700" />
+                        )}
+                      </button>
+
                       {/* Image Overlay Actions */}
-                      <div className="absolute top-4 right-4 space-y-2 opacity-0 group-hover:opacity-100 transition-opacity duration-300">
+                      <div className="absolute top-20 right-4 space-y-2 opacity-0 group-hover:opacity-100 transition-opacity duration-300">
                         <button className="w-12 h-12 bg-white/90 backdrop-blur-sm rounded-full flex items-center justify-center hover:bg-white transition-all duration-200 shadow-lg">
                           <ZoomInIcon className="w-6 h-6 text-gray-700" />
-                        </button>
-                        <button 
-                          // onClick={toggleFavorite}
-                          className="w-12 h-12 bg-white/90 backdrop-blur-sm rounded-full flex items-center justify-center hover:bg-white transition-all duration-200 shadow-lg"
-                        >
-                          {isFavorite ? (
-                            <FavoriteIcon className="w-6 h-6 text-red-500" onClick={()=>AddRemoveFavourite()} />
-                          ) : (
-                            <FavoriteBorderIcon className="w-6 h-6 text-gray-700" onClick={()=>AddRemoveFavourite()}  />
-                          )}
                         </button>
                         <button className="w-12 h-12 bg-white/90 backdrop-blur-sm rounded-full flex items-center justify-center hover:bg-white transition-all duration-200 shadow-lg">
                           <ShareIcon className="w-6 h-6 text-gray-700" />

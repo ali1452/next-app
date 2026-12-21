@@ -4,10 +4,7 @@ import Link from 'next/link'
 import PaginatedItems from '@/component/pagination/paginaton'
 import { useAppDispatch } from '@/redux/hook/hook'
 import { addproduct } from '@/redux/slice/productSlice'
-import FavoriteIcon from '@mui/icons-material/Favorite'
-import FavoriteBorderIcon from '@mui/icons-material/FavoriteBorder'
 import ShoppingCartIcon from '@mui/icons-material/ShoppingCart'
-import VisibilityIcon from '@mui/icons-material/Visibility'
 import StarIcon from '@mui/icons-material/Star'
 import { getAllProducts } from '@/services/userservices'
 import { getAuthToken } from '@/utils/cookies-function'
@@ -19,17 +16,7 @@ import { getAuthToken } from '@/utils/cookies-function'
 const ProductsLayout = () => {
   const [productData, setProductData] = useState<any[]>([])
   const [selectedPage, setSelectedPage] = useState(1)
-  const [favorites, setFavorites] = useState<string[]>([])
-  const [hoveredProduct, setHoveredProduct] = useState<string | null>(null)
   const dispatch = useAppDispatch()
-
-  const toggleFavorite = (productId: string) => {
-    setFavorites(prev => 
-      prev.includes(productId) 
-        ? prev.filter(id => id !== productId)
-        : [...prev, productId]
-    )
-  }
 
   const fetchProducts = async () => {
     const token = getAuthToken() || null
@@ -93,56 +80,21 @@ const ProductsLayout = () => {
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-8">
               {currentProducts.map((item, i) => {
                 const {url, name, price, sku, product_id} = item
-                const isHovered = hoveredProduct === product_id
-                const isFavorite = favorites.includes(product_id)
                 
                 return(
                   <div 
                     key={"product" + i} 
                     className="group relative bg-white rounded-2xl shadow-lg hover:shadow-2xl transition-all duration-500 overflow-hidden transform hover:-translate-y-2"
-                    onMouseEnter={() => setHoveredProduct(product_id)}
-                    onMouseLeave={() => setHoveredProduct(null)}
                   >
                     {/* Product Image Container */}
                     <div className="relative aspect-[4/5] overflow-hidden bg-gradient-to-br from-gray-100 to-gray-200">
-                      <Link href={`/products/${product_id}`}>
+                      <Link href={`/products/${product_id}`} className="block h-full w-full">
                         <img 
                           src={`${process.env.NEXT_PUBLIC_CLOUDINARY_URL}${url}`} 
                           alt={name}
                           className="w-full h-full object-contain transition-transform duration-700 group-hover:scale-110"
                         />
                       </Link>
-                      
-                      {/* Overlay Actions */}
-                      <div className={`absolute inset-0 bg-black/40 transition-opacity duration-300 ${
-                        isHovered ? 'opacity-100' : 'opacity-0'
-                      }`}>
-                        <div className="absolute top-4 right-4 space-y-2">
-                          <button
-                            onClick={() => toggleFavorite(product_id)}
-                            className="w-10 h-10 mb-1 bg-white/90 backdrop-blur-sm rounded-full flex items-center justify-center hover:bg-white transition-all duration-200 shadow-lg"
-                          >
-                            {item.favourite ? (
-                              <FavoriteIcon className="w-5 h-5 text-red-500" />
-                            ) : (
-                              <FavoriteBorderIcon className="w-5 h-5 text-gray-600" />
-                            )}
-                          </button>
-                          <Link href={`/products/${product_id}`}>
-                            <button className="w-10 h-10 bg-white/90 backdrop-blur-sm rounded-full flex items-center justify-center hover:bg-white transition-all duration-200 shadow-lg">
-                              <VisibilityIcon className="w-5 h-5 text-gray-600" />
-                            </button>
-                          </Link>
-                        </div>
-                        
-                        {/* Quick Add to Cart */}
-                        {/* <div className="absolute bottom-4 left-4 right-4">
-                          <button className="w-full bg-white/90 backdrop-blur-sm text-gray-800 py-3 rounded-xl font-medium hover:bg-white transition-all duration-200 shadow-lg flex items-center justify-center space-x-2">
-                            <ShoppingCartIcon className="w-5 h-5" />
-                            <span>Quick Add</span>
-                          </button>
-                        </div> */}
-                      </div>
                       
                       {/* Sale Badge */}
                       <div className="absolute top-4 left-4">
