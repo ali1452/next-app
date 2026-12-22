@@ -4,20 +4,13 @@ import Gconfig  from "@/globalConfig"
 const base_url = Gconfig.api_url
 
 const getAllProducts = async (token?: string | null)=>{
-    try {
-        const headers: Record<string, string> = {}
+    const headers: Record<string, string> = {}
 
-        if (token) {
-            headers.Authorization = `Bearer ${token}`
-        }
-
-        const products = await axios.get(`${base_url}/products`, { headers })
-        console.log('Products fetched:', products)
-        return products    
-    } catch (error) {
-        console.log(error)
+    if (token) {
+        headers.Authorization = `Bearer ${token}`
     }
-    
+
+    return axios.get(`${base_url}/products`, { headers })
 }
 
 const getProduct = async(id:any)=>{

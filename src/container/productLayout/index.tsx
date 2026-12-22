@@ -16,24 +16,28 @@ import { getAuthToken } from '@/utils/cookies-function'
 const ProductsLayout = () => {
   const [productData, setProductData] = useState<any[]>([])
   const [selectedPage, setSelectedPage] = useState(1)
+  const [isLoading, setIsLoading] = useState(true)
+  const [hasError, setHasError] = useState(false)
   const dispatch = useAppDispatch()
 
   const fetchProducts = async () => {
     const token = getAuthToken() || null
     try {
       const response = await getAllProducts(token)
-      if(response?.status ==200){
-          const products = response?.data
-          setProductData(Array.isArray(products) ? products : [])
-          dispatch(addproduct(productData))
-      }else{
-          setProductData([])
-          dispatch(addproduct([]))
+      if (response?.status !== 200) {
+        throw new Error(`Unexpected response status: ${response?.status}`)
       }
+
+      const products = Array.isArray(response.data) ? response.data : []
+      setProductData(products)
+      dispatch(addproduct(products))
     } catch (err) {
       console.error('Failed to load products', err)
+      setHasError(true)
       setProductData([])
       dispatch(addproduct([]))
+    } finally {
+      setIsLoading(false)
     }
   }
 
@@ -75,7 +79,34 @@ const ProductsLayout = () => {
 
       {/* Products Grid */}
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-16">
-        { productData && productData.length > 0 ? (
+        {isLoading ? (
+          <div
+            role="status"
+            aria-label="Loading products"
+            className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-8"
+          >
+            {Array.from({ length: 8 }, (_, index) => (
+              <div
+                key={index}
+                aria-hidden="true"
+                className="bg-white rounded-2xl shadow-lg overflow-hidden animate-pulse"
+              >
+                <div className="aspect-[4/5] bg-gray-200" />
+                <div className="p-6 space-y-4">
+                  <div className="h-5 w-3/4 rounded bg-gray-200" />
+                  <div className="h-4 w-1/2 rounded bg-gray-200" />
+                  <div className="h-7 w-2/3 rounded bg-gray-200" />
+                  <div className="h-8 w-1/2 rounded bg-gray-200" />
+                </div>
+              </div>
+            ))}
+          </div>
+        ) : hasError ? (
+          <div role="alert" className="text-center py-20">
+            <h2 className="text-3xl font-bold text-gray-800 mb-4">Unable to Load Products</h2>
+            <p className="text-gray-600">Please try again later.</p>
+          </div>
+        ) : productData.length > 0 ? (
           <>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-8">
               {currentProducts.map((item, i) => {
