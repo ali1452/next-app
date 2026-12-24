@@ -17,7 +17,6 @@ import { postOrder } from '@/services/userservices';
 const CheckoutLayout = () => {
 
   const [defaultAddress, setDefaultAddress]  = useState(true)
-  const [isLoading, setIsLoading] = useState(false)
   const [customerInfo, setCustomerInfo] = useState({
     email:'',
     first_name:'',
@@ -39,7 +38,6 @@ const CheckoutLayout = () => {
     province_err:false,
     city_err:false,
     area_err:false,
-    zip_err:false,
     mobile_num_err:false
   })
   const [orderErr,setOrderErr] =useState(false)
@@ -125,13 +123,6 @@ const validateField=(e: React.FocusEvent<HTMLInputElement, Element> | React.Focu
       setErr({...err, area_err:false})
     }
   }
-  // if(e.target.name == 'zip_code'){
-  //   if(e.target.value == "" ||  e.target.value.length !== 4){
-  //     setErr({...err, zip_err:true})
-  //   }else{
-  //     setErr({...err, zip_err:false})
-  //   }
-  // }
   if(e.target.name == 'mobile_num'){
     if(e.target.value == "" || e.target.value.length !== 11){
       setErr({...err, mobile_num_err:true})
@@ -142,7 +133,6 @@ const validateField=(e: React.FocusEvent<HTMLInputElement, Element> | React.Focu
 }
 
 const placeOrder =async()=>{
-  setIsLoading(true)
   let checkErr = true
   let emptyStr = true
   Object.values(err).map((item)=>{
@@ -151,8 +141,8 @@ const placeOrder =async()=>{
     }
   })
 
-  Object.values(customerInfo).map((item)=>{
-    if(item == ''){
+  Object.entries(customerInfo).forEach(([field, value])=>{
+    if(field !== 'zip_code' && value == ''){
       emptyStr = false
     }
   })
@@ -186,19 +176,16 @@ const placeOrder =async()=>{
     if(resp.success){
       dispatch(deleteAllCart())
       setSuccessMsg(true)
-      setIsLoading(false)
       setTimeout(()=>{
       router.push('/')
       },2000)
     }else{
       setOrderErr(true)
-      setIsLoading(false)
     }
     
     
   }else{
     setOrderErr(true)
-    setIsLoading(false)
   }
  
 }
@@ -405,7 +392,7 @@ const placeOrder =async()=>{
 
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                       <div>
-                        <label className="block text-sm font-medium text-gray-700 mb-2">ZIP Code</label>
+                        <label className="block text-sm font-medium text-gray-700 mb-2">ZIP Code (Optional)</label>
                         <input
                           className="w-full border border-gray-300 rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-violet-500 focus:border-violet-500 transition-colors duration-200"
                           type="number"
@@ -413,13 +400,7 @@ const placeOrder =async()=>{
                           name="zip_code"
                           placeholder="75600"
                           onChange={(e) => changeCustomerInfo(e)}
-                          onBlur={(e) => validateField(e)}
                         />
-                        {err.zip_err && (
-                          <p className="text-red-500 text-sm mt-2 bg-red-50 p-2 rounded-lg">
-                            ZIP code required*
-                          </p>
-                        )}
                       </div>
                       
                       <div>
@@ -576,7 +557,6 @@ const placeOrder =async()=>{
 
                   {/* Place Order Button */}
                   <button
-                    disabled={isLoading}
                     onClick={() => placeOrder()}
                     className="w-full bg-gradient-to-r from-violet-600 to-purple-600 text-white py-4 rounded-xl font-bold text-lg hover:from-violet-700 hover:to-purple-700 transition-all duration-200 shadow-lg hover:shadow-xl mt-6"
                   >
